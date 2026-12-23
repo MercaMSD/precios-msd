@@ -2,8 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Tablero de Precios en Vivo</title>
 <style>
 :root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b}
@@ -17,6 +20,8 @@ header h1{font-size:clamp(1.05rem,3.4vw,2.3rem);font-weight:800;letter-spacing:1
 .info-panel{font-family:Consolas,'Courier New',monospace;flex-shrink:0}
 #reloj{font-size:clamp(0.95rem,2.6vw,1.8rem);font-weight:bold;white-space:nowrap}
 .badge{background:#1e293b;border:1px solid #334155;padding:5px 10px;border-radius:6px;font-size:clamp(0.78rem,2vw,1.3rem);font-weight:700;color:#38bdf8;white-space:nowrap}
+.btn-full{background:#1e293b;border:1px solid #334155;color:var(--blanco);padding:5px 10px;border-radius:6px;font-size:clamp(0.85rem,2vw,1.2rem);cursor:pointer;line-height:1}
+.btn-full:hover{border-color:var(--dorado);color:var(--dorado)}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 .grid-columnas{display:grid;grid-template-columns:2.2fr 3.2fr 1.2fr 1.6fr;align-items:center;padding:0 20px;gap:10px}
 .tabla-header{background:#1e293b;color:var(--gris);font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:54px;border-radius:8px 8px 0 0}
@@ -28,7 +33,7 @@ body>header,body>main,body>footer{width:100%;max-width:1700px;margin-left:auto;m
 .col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .col-comercio{color:#cbd5e1;font-weight:600}
 .col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 10px;border-radius:4px;font-size:0.95rem;font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block}
-.col-precio{color:var(--verde);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:clamp(1.25rem,2.2vw,2rem);white-space:nowrap;text-align:right}
+.col-precio{color:var(--verde);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:clamp(1.25rem,2.2vw,2rem);white-space:nowrap;text-align:left}
 footer{margin-top:14px}
 .barra-contenedor{width:100%;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
 #barra-progreso{height:100%;width:0;background:var(--dorado)}
@@ -50,7 +55,7 @@ footer{margin-top:14px}
   #contenedor-filas{gap:8px}
   .fila{
     display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
     grid-template-areas:
       "articulo precio"
       "comercio unidad";
@@ -63,9 +68,9 @@ footer{margin-top:14px}
     animation:none;
   }
   .col-articulo{grid-area:articulo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.98rem}
-  .col-precio{grid-area:precio;font-size:1.05rem;text-align:right}
+  .col-precio{grid-area:precio;font-size:1.05rem;text-align:left}
   .col-comercio{grid-area:comercio;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.82rem}
-  .col-unidad{grid-area:unidad;justify-self:end}
+  .col-unidad{grid-area:unidad;justify-self:start}
   .col-unidad span{font-size:0.72rem;padding:2px 7px}
 }
 </style>
@@ -73,10 +78,14 @@ footer{margin-top:14px}
 <body>
 <header>
   <div class="titulo-grupo"><div id="estado" class="punto-vivo"></div><h1>Precios MSD</h1></div>
-  <div class="info-panel"><span id="reloj">00:00:00</span><span class="badge" id="pagina">1/1</span></div>
+  <div class="info-panel">
+    <span id="reloj">00:00:00</span>
+    <span class="badge" id="pagina">1/1</span>
+    <button type="button" id="btn-full" class="btn-full" title="Pantalla completa (F11)" aria-label="Pantalla completa">⛶</button>
+  </div>
 </header>
 <main>
-  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div style="text-align:right">Precio</div></div>
+  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div style="text-align:left">Precio</div></div>
   <div id="contenedor-filas"></div>
 </main>
 <footer><div class="barra-contenedor"><div id="barra-progreso"></div></div></footer>
@@ -89,6 +98,22 @@ let lista = [], paginaActual = 0, segundos = 8, timer = null, anterior = '';
 let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
 const SILENCIO = true;
 const $ = id => document.getElementById(id);
+
+function alternarPantallaCompleta() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } else {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+}
+
+$('btn-full').addEventListener('click', alternarPantallaCompleta);
+document.addEventListener('dblclick', e => {
+  if (!e.target.closest('button')) alternarPantallaCompleta();
+});
 
 function escaparHTML(t) {
   const d = document.createElement('div');
