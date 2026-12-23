@@ -11,63 +11,66 @@
 <style>
 :root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;min-height:100dvh;width:100%;display:flex;flex-direction:column;padding:16px 20px;user-select:none;overflow-x:hidden}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--dorado);padding-bottom:12px;margin-bottom:14px}
-.titulo-grupo,.info-panel{display:flex;align-items:center;gap:12px;min-width:0}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+body{min-height:100dvh;display:flex;flex-direction:column;padding:18px 24px;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:3px solid var(--dorado);padding-bottom:12px;margin-bottom:14px;width:100%;flex-shrink:0}
+.titulo-grupo,.info-panel{display:flex;align-items:center;gap:14px;min-width:0}
 .punto-vivo{width:14px;height:14px;border-radius:50%;background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulso 2s infinite;flex-shrink:0}
 .punto-vivo.error{background:#ef4444;box-shadow:0 0 12px #ef4444}
-header h1{font-size:clamp(1.05rem,3.4vw,2.3rem);font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--dorado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:clamp(1.2rem,2.6vw,2.4rem);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--dorado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info-panel{font-family:Consolas,'Courier New',monospace;flex-shrink:0}
-#reloj{font-size:clamp(0.95rem,2.6vw,1.8rem);font-weight:bold;white-space:nowrap}
-.badge{background:#1e293b;border:1px solid #334155;padding:5px 10px;border-radius:6px;font-size:clamp(0.78rem,2vw,1.3rem);font-weight:700;color:#38bdf8;white-space:nowrap}
-.btn-full{background:#1e293b;border:1px solid #334155;color:var(--blanco);padding:5px 10px;border-radius:6px;font-size:clamp(0.85rem,2vw,1.2rem);cursor:pointer;line-height:1}
+#reloj{font-size:clamp(1rem,2vw,1.85rem);font-weight:bold;white-space:nowrap}
+.badge{background:#1e293b;border:1px solid #334155;padding:6px 14px;border-radius:6px;font-size:clamp(0.85rem,1.5vw,1.3rem);font-weight:700;color:#38bdf8;white-space:nowrap}
+.btn-full{background:#1e293b;border:1px solid #334155;color:var(--blanco);padding:6px 12px;border-radius:6px;font-size:clamp(0.9rem,1.5vw,1.25rem);cursor:pointer;line-height:1}
 .btn-full:hover{border-color:var(--dorado);color:var(--dorado)}
-main{flex:1;display:flex;flex-direction:column;min-height:0}
-.grid-columnas{display:grid;grid-template-columns:2.2fr 3.2fr 1.2fr 1.6fr;align-items:center;padding:0 20px;gap:10px}
-.tabla-header{background:#1e293b;color:var(--gris);font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:54px;border-radius:8px 8px 0 0}
-body>header,body>main,body>footer{width:100%;max-width:1700px;margin-left:auto;margin-right:auto}
-#contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1000px;min-height:0}
-.fila{min-height:72px;border-bottom:1px solid var(--borde);font-size:clamp(1.1rem,2vw,1.7rem);transform-origin:top center;animation:flap .45s cubic-bezier(.23,1,.32,1) backwards}
+main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;overflow:hidden}
+.grid-columnas{display:grid;grid-template-columns:minmax(160px,2.2fr) minmax(220px,3.4fr) minmax(110px,1.2fr) minmax(170px,1.8fr);align-items:center;padding:0 22px;gap:14px;width:100%}
+.tabla-header{background:#1e293b;color:var(--gris);font-size:clamp(0.95rem,1.3vw,1.25rem);font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:56px;border-radius:8px 8px 0 0;flex-shrink:0}
+#contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1200px;min-height:0;width:100%;overflow:hidden}
+.fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:clamp(1.15rem,1.8vw,1.75rem);transform-origin:top center;will-change:transform,opacity}
+.fila.animar{animation:flap .48s cubic-bezier(.23,1,.32,1) both}
 .fila:nth-child(even){background:var(--par)}
 .fila:nth-child(odd){background:var(--impar)}
 .col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .col-comercio{color:#cbd5e1;font-weight:600}
-.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 10px;border-radius:4px;font-size:0.95rem;font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block}
+.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 12px;border-radius:4px;font-size:clamp(0.85rem,1.1vw,1.15rem);font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block;white-space:nowrap}
 .col-precio{
   color:var(--verde);
   font-family:Consolas,'Courier New',monospace;
   font-weight:800;
-  font-size:clamp(1.25rem,2.2vw,2rem);
+  font-size:clamp(1.25rem,2vw,2.05rem);
   font-variant-numeric:tabular-nums;
-  display:inline-grid;
-  grid-template-columns:3.4ch auto;
+  display:flex;
   align-items:baseline;
-  justify-self:start;
-  text-align:left;
+  gap:8px;
+  justify-content:flex-start;
+  width:100%;
   white-space:nowrap;
 }
-.col-precio .moneda{opacity:.9}
-.col-precio .monto{text-align:left}
-footer{margin-top:14px}
-.barra-contenedor{width:100%;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
-#barra-progreso{height:100%;width:0;background:var(--dorado)}
+.col-precio .moneda{opacity:.9;flex-shrink:0}
+.col-precio .monto{text-align:left;overflow:hidden;text-overflow:ellipsis}
+footer{margin-top:12px;width:100%;flex-shrink:0}
+.barra-contenedor{width:100%;height:8px;background:#1e293b;border-radius:4px;overflow:hidden}
+#barra-progreso{height:100%;width:0%;background:var(--dorado);transform-origin:left center;will-change:width}
 .fila.barato:nth-child(n){background:rgba(245,158,11,.32);box-shadow:inset 8px 0 0 var(--dorado)}
 
-#video-capa{display:none;position:fixed;inset:0;background:#000;z-index:50}
+#video-capa{display:none;position:fixed;inset:0;width:100vw;height:100vh;background:#000;z-index:9999;overflow:hidden}
 #video-capa.activa{display:block}
-#video-capa iframe{width:100%;height:100%;border:0}
+#video-capa #reproductor,
+#video-capa iframe{position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;max-width:none !important;max-height:none !important;border:0 !important;display:block}
 
 @keyframes flap{0%{opacity:0;transform:rotateX(-65deg)}100%{opacity:1;transform:rotateX(0)}}
 @keyframes pulso{50%{opacity:.4}}
 
-@media (max-width:768px){
-  body{padding:10px 12px}
+/* Solo móviles reales en orientación vertical o pantallas pequeñas */
+@media (max-width:700px) and (orientation:portrait){
+  body{padding:10px 12px;overflow-y:auto;overflow-x:hidden}
   header{gap:8px;padding-bottom:10px;margin-bottom:10px}
   .titulo-grupo{gap:8px}
   .info-panel{gap:6px}
   .tabla-header{display:none}
-  #contenedor-filas{gap:8px}
-  .fila{
+  #contenedor-filas{gap:8px;overflow:visible}
+  .grid-columnas.fila{
     display:grid;
     grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
     grid-template-areas:
@@ -76,15 +79,15 @@ footer{margin-top:14px}
     align-items:center;
     gap:4px 10px;
     padding:10px 12px;
+    height:auto;
     min-height:unset;
     border:1px solid var(--borde);
     border-radius:10px;
-    animation:none;
   }
-  .col-articulo{grid-area:articulo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.98rem}
-  .col-precio{grid-area:precio;font-size:1.05rem;justify-self:start;text-align:left}
-  .col-comercio{grid-area:comercio;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.82rem}
-  .col-unidad{grid-area:unidad;justify-self:start}
+  .col-articulo{grid-area:articulo;font-size:0.98rem}
+  .col-precio{grid-area:precio;font-size:1.05rem}
+  .col-comercio{grid-area:comercio;font-size:0.82rem}
+  .col-unidad{grid-area:unidad}
   .col-unidad span{font-size:0.72rem;padding:2px 7px}
 }
 </style>
@@ -99,7 +102,7 @@ footer{margin-top:14px}
   </div>
 </header>
 <main>
-  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div style="text-align:left">Precio</div></div>
+  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div>Precio</div></div>
   <div id="contenedor-filas"></div>
 </main>
 <footer><div class="barra-contenedor"><div id="barra-progreso"></div></div></footer>
@@ -108,10 +111,11 @@ footer{margin-top:14px}
 const SUPABASE_URL = 'https://dbawnkdwbeemmyrlzylr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_QxNzefRkis75wzaS2zfjiw_xKz4COBH';
 
-let lista = [], paginaActual = 0, segundos = 8, timer = null, anterior = '';
+let lista = [], paginaActual = 0, segundos = 8, timer = null, rafId = null, inicioPagina = 0, anterior = '';
 let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
 let intentoAutoFull = false;
 const SILENCIO = true;
+const ALTURA_FILA = 72;
 const $ = id => document.getElementById(id);
 
 function esPantallaCompleta() {
@@ -240,7 +244,7 @@ async function sincronizar() {
       videos = paquete.videos;
       if (videos.length) cargarYT();
       segundos = paquete.segundosPorPagina;
-      dibujar();
+      dibujar(true);
     }
   } catch (e) {
     $('estado').classList.add('error');
@@ -248,43 +252,68 @@ async function sincronizar() {
   setTimeout(sincronizar, 5000);
 }
 
+function esModoMovilPortrait() {
+  return window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
+}
+
 function calcularFilasPorPagina() {
-  const esMovil = window.matchMedia('(max-width: 768px)').matches;
-  const altoDisponible = Math.max(240, $('contenedor-filas').clientHeight || (window.innerHeight - 170));
-  const alturaEstimada = esMovil ? 74 : 72;
+  const altoDisponible = Math.max(ALTURA_FILA, $('contenedor-filas').clientHeight || (window.innerHeight - 170));
+  const alturaEstimada = esModoMovilPortrait() ? 82 : ALTURA_FILA;
   return Math.max(1, Math.floor(altoDisponible / alturaEstimada));
 }
 
-function dibujar() {
-  if (enVideo) return;
+function iniciarBarraProgreso(duracionSeg, onComplete) {
+  cancelAnimationFrame(rafId);
   clearTimeout(timer);
+  const barra = $('barra-progreso');
+  barra.style.width = '0%';
+  inicioPagina = performance.now();
+  const duracionMs = Math.max(1000, duracionSeg * 1000);
+
+  function paso(ahora) {
+    if (enVideo) return;
+    const pct = Math.min(100, ((ahora - inicioPagina) / duracionMs) * 100);
+    barra.style.width = pct.toFixed(2) + '%';
+    if (pct < 100) {
+      rafId = requestAnimationFrame(paso);
+    } else {
+      onComplete();
+    }
+  }
+  rafId = requestAnimationFrame(paso);
+}
+
+function dibujar(animar = true) {
+  if (enVideo) return;
   const filas = calcularFilasPorPagina();
   const total = Math.max(1, Math.ceil(lista.length / filas));
   if (paginaActual >= total) paginaActual = 0;
 
-  $('contenedor-filas').innerHTML = lista.slice(paginaActual * filas, (paginaActual + 1) * filas)
-    .map((a, i) => {
-      const monto = Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return `
-      <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''}" style="animation-delay:${i * 0.05}s">
-        <div class="col-comercio">${escaparHTML(a.comercio)}</div>
-        <div class="col-articulo">${escaparHTML(a.nombre)}</div>
-        <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
-        <div class="col-precio"><span class="moneda">RD$</span><span class="monto">${monto}</span></div>
-      </div>`;
-    }).join('');
+  const cont = $('contenedor-filas');
+  const slice = lista.slice(paginaActual * filas, (paginaActual + 1) * filas);
+  const usarFlap = animar && !esModoMovilPortrait();
+
+  cont.innerHTML = slice.map((a, i) => {
+    const monto = Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `
+    <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${usarFlap ? 'animar' : ''}" style="${usarFlap ? `animation-delay:${i * 0.055}s` : ''}">
+      <div class="col-comercio">${escaparHTML(a.comercio)}</div>
+      <div class="col-articulo">${escaparHTML(a.nombre)}</div>
+      <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
+      <div class="col-precio"><span class="moneda">RD$</span><span class="monto">${monto}</span></div>
+    </div>`;
+  }).join('');
+
   $('pagina').textContent = `${paginaActual + 1}/${total}`;
 
-  const barra = $('barra-progreso');
-  barra.style.transition = 'none';
-  barra.style.width = '0%';
-  void barra.offsetWidth;
-  barra.style.transition = `width ${segundos}s linear`;
-  barra.style.width = '100%';
-  timer = setTimeout(() => {
-    if (paginaActual + 1 >= total && videos.length && ytListo) reproducirVideo();
-    else { paginaActual++; dibujar(); }
-  }, segundos * 1000);
+  iniciarBarraProgreso(segundos, () => {
+    if (paginaActual + 1 >= total && videos.length && ytListo) {
+      reproducirVideo();
+    } else {
+      paginaActual = (paginaActual + 1) % total;
+      dibujar(true);
+    }
+  });
 }
 
 function cargarYT() {
@@ -305,22 +334,35 @@ function terminarVideo() {
   $('video-capa').classList.remove('activa');
   $('video-capa').innerHTML = '<div id="reproductor"></div>';
   paginaActual = 0;
-  dibujar();
+  dibujar(true);
 }
 
 function reproducirVideo() {
+  cancelAnimationFrame(rafId);
   clearTimeout(timer);
   enVideo = true;
   const id = videos[indiceVideo % videos.length];
   indiceVideo++;
+  $('video-capa').innerHTML = '<div id="reproductor"></div>';
   $('video-capa').classList.add('activa');
   guardia = setTimeout(terminarVideo, 25000);
   try {
     player = new YT.Player('reproductor', {
-      width: '100%', height: '100%', videoId: id,
+      width: '100%',
+      height: '100%',
+      videoId: id,
       playerVars: { autoplay: 1, mute: SILENCIO ? 1 : 0, controls: 0, rel: 0, playsinline: 1, origin: location.origin },
       events: {
-        onReady: e => e.target.playVideo(),
+        onReady: e => {
+          const ifr = e.target.getIframe && e.target.getIframe();
+          if (ifr) {
+            ifr.style.position = 'fixed';
+            ifr.style.inset = '0';
+            ifr.style.width = '100vw';
+            ifr.style.height = '100vh';
+          }
+          e.target.playVideo();
+        },
         onStateChange: e => { if (e.data === 1) clearTimeout(guardia); if (e.data === 0) terminarVideo(); },
         onError: terminarVideo
       }
@@ -329,7 +371,7 @@ function reproducirVideo() {
 }
 
 setInterval(() => { $('reloj').textContent = new Date().toLocaleTimeString('es-ES'); }, 1000);
-window.addEventListener('resize', dibujar);
+window.addEventListener('resize', () => dibujar(false));
 sincronizar();
 </script>
 </body>
