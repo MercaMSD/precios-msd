@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tablero de Precios en Vivo</title>
+<style>
+:root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;padding:24px 36px;user-select:none}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--dorado);padding-bottom:16px;margin-bottom:18px;height:75px}
+.titulo-grupo,.info-panel{display:flex;align-items:center;gap:18px}
+.punto-vivo{width:14px;height:14px;border-radius:50%;background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulso 2s infinite}
+.punto-vivo.error{background:#ef4444;box-shadow:0 0 12px #ef4444}
+header h1{font-size:2.3rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--dorado)}
+.info-panel{font-family:Consolas,'Courier New',monospace}
+#reloj{font-size:1.8rem;font-weight:bold}
+.badge{background:#1e293b;border:1px solid #334155;padding:8px 18px;border-radius:6px;font-size:1.3rem;font-weight:700;color:#38bdf8}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.grid-columnas{display:grid;grid-template-columns:2.2fr 3.2fr 1.2fr 1.6fr;align-items:center;padding:0 24px}
+.tabla-header{background:#1e293b;color:var(--gris);font-size:1.25rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;height:58px;border-radius:8px 8px 0 0}
+.grid-columnas>div{text-align:left}
+body>header,body>main,body>footer{width:100%;max-width:1700px;margin-left:auto;margin-right:auto}
+#contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1000px;overflow:hidden;min-height:0}
+.fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:1.7rem;transform-origin:top center;animation:flap .5s cubic-bezier(.23,1,.32,1) backwards}
+.fila:nth-child(even){background:var(--par)}
+.fila:nth-child(odd){background:var(--impar)}
+.col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:15px;font-weight:700}
+.col-comercio{color:#cbd5e1;font-weight:600}
+.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 12px;border-radius:4px;font-size:1.25rem;font-weight:600;text-transform:uppercase;border:1px solid #334155}
+.col-precio{color:var(--verde);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:2rem;white-space:nowrap}
+footer{margin-top:14px}
+.barra-contenedor{width:100%;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
+#barra-progreso{height:100%;width:0;background:var(--dorado)}
+.fila.barato:nth-child(n){background:rgba(245,158,11,.32);box-shadow:inset 8px 0 0 var(--dorado)}
+
+#video-capa{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:50}
+#video-capa.activa{display:block}
+#video-capa iframe{width:100%;height:100%;border:0}
+
+@keyframes flap{0%{opacity:0;transform:rotateX(-75deg)}100%{opacity:1;transform:rotateX(0)}}
+@keyframes pulso{50%{opacity:.4}}
+</style>
+</head>
+<body>
+<header>
+  <div class="titulo-grupo"><div id="estado" class="punto-vivo"></div><h1>Precios del Mercado</h1></div>
+  <div class="info-panel"><span id="reloj">00:00:00</span><span class="badge" id="pagina">PÁG 1 / 1</span></div>
+</header>
+<main>
+  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div>Precio</div></div>
+  <div id="contenedor-filas"></div>
+</main>
+<footer><div class="barra-contenedor"><div id="barra-progreso"></div></div></footer>
+<div id="video-capa"><div id="reproductor"></div></div>
+<script>
+const SUPABASE_URL = 'https://dbawnkdwbeemmyrlzylr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QxNzefRkis75wzaS2zfjiw_xKz4COBH';
+
+let lista = [], paginaActual = 0, segundos = 8, timer = null, anterior = '';
+let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
+const ALTURA_FILA = 72;
+const SILENCIO = true;
+const $ = id => document.getElementById(id);
+
+function escaparHTML(t) {
+  const d = document.createElement('div');
+  d.textContent = t ?? '';
+  return d.innerHTML;
+}
+
+function extraerIdVideo(url) {
+  if (!url) return null;
+  const m = String(url).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function calcularBajos(filas) {
+  const grupos = new Map();
+  for (const a of filas) {
+    const clave = `${(a.nombre || '').trim().toLowerCase()}|${a.unidad || ''}`;
+    if (!grupos.has(clave)) grupos.set(clave, []);
+    grupos.get(clave).push(a);
+  }
+  const bajos = new Set();
+  for (const [, items] of grupos) {
+    const precios = items.map(x => Number(x.precio));
+    const min = Math.min(...precios);
+    if (items.length > 1 && precios.some(p => p > min)) {
+      for (const x of items) {
+        if (Number(x.precio) === min) bajos.add(x.id);
+      }
+    }
+  }
+  return bajos;
+}
+
+function ordenarArticulos(filas) {
+  return [...filas].sort((a, b) =>
+    (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' }) ||
+    String(a.unidad || '').localeCompare(String(b.unidad || ''), 'es') ||
+    (Number(a.precio) - Number(b.precio)) ||
+    (a.comercio || '').localeCompare((b.comercio || '').trim(), 'es', { sensitivity: 'base' })
+  );
+}
+
+async function consultarSupabase(ruta) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+    cache: 'no-store',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`
+    }
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function sincronizar() {
+  try {
+    const [articulosRaw, cfgRows] = await Promise.all([
+      consultarSupabase('articulos?select=id,comercio,modulo,nombre,unidad,precio&order=id.asc'),
+      consultarSupabase('configuracion?select=segundos_por_pagina,mas_bajos_arriba,videos_activos,videos&id=eq.1')
+    ]);
+
+    const cfg = cfgRows[0] || {};
+    const bajosActivos = Boolean(cfg.mas_bajos_arriba);
+    const bajosIds = bajosActivos ? calcularBajos(articulosRaw) : new Set();
+    const ordenados = bajosActivos ? ordenarArticulos(articulosRaw) : articulosRaw;
+    const videosActivos = Boolean(cfg.videos_activos);
+    const idsVideo = videosActivos
+      ? (Array.isArray(cfg.videos) ? cfg.videos.map(extraerIdVideo).filter(Boolean) : [])
+      : [];
+
+    const paquete = {
+      segundosPorPagina: Number(cfg.segundos_por_pagina) || 8,
+      videos: idsVideo,
+      articulos: ordenados.map(a => ({
+        id: a.id,
+        comercio: a.comercio,
+        modulo: a.modulo,
+        nombre: a.nombre,
+        unidad: a.unidad,
+        precio: Number(a.precio),
+        masBajo: bajosIds.has(a.id)
+      }))
+    };
+
+    const texto = JSON.stringify(paquete);
+    $('estado').classList.remove('error');
+
+    if (texto !== anterior) {
+      anterior = texto;
+      lista = paquete.articulos;
+      videos = paquete.videos;
+      if (videos.length) cargarYT();
+      segundos = paquete.segundosPorPagina;
+      dibujar();
+    }
+  } catch (e) {
+    $('estado').classList.add('error');
+  }
+  setTimeout(sincronizar, 5000);
+}
+
+function dibujar() {
+  if (enVideo) return;
+  clearTimeout(timer);
+  const filas = Math.max(1, Math.floor($('contenedor-filas').clientHeight / ALTURA_FILA));
+  const total = Math.max(1, Math.ceil(lista.length / filas));
+  if (paginaActual >= total) paginaActual = 0;
+
+  $('contenedor-filas').innerHTML = lista.slice(paginaActual * filas, (paginaActual + 1) * filas)
+    .map((a, i) => `
+      <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''}" style="animation-delay:${i * 0.05}s">
+        <div class="col-comercio">${escaparHTML(a.comercio)}</div>
+        <div class="col-articulo">${escaparHTML(a.nombre)}</div>
+        <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
+        <div class="col-precio"><span>RD$ ${Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+      </div>`).join('');
+  $('pagina').textContent = `PÁG ${paginaActual + 1} / ${total}`;
+
+  const barra = $('barra-progreso');
+  barra.style.transition = 'none';
+  barra.style.width = '0%';
+  void barra.offsetWidth;
+  barra.style.transition = `width ${segundos}s linear`;
+  barra.style.width = '100%';
+  timer = setTimeout(() => {
+    if (paginaActual + 1 >= total && videos.length && ytListo) reproducirVideo();
+    else { paginaActual++; dibujar(); }
+  }, segundos * 1000);
+}
+
+function cargarYT() {
+  if (ytCargando) return;
+  ytCargando = true;
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady = () => { ytListo = true; };
+
+function terminarVideo() {
+  if (!enVideo) return;
+  enVideo = false;
+  clearTimeout(guardia);
+  try { if (player) player.destroy(); } catch (e) {}
+  player = null;
+  $('video-capa').classList.remove('activa');
+  $('video-capa').innerHTML = '<div id="reproductor"></div>';
+  paginaActual = 0;
+  dibujar();
+}
+
+function reproducirVideo() {
+  clearTimeout(timer);
+  enVideo = true;
+  const id = videos[indiceVideo % videos.length];
+  indiceVideo++;
+  $('video-capa').classList.add('activa');
+  guardia = setTimeout(terminarVideo, 25000);
+  try {
+    player = new YT.Player('reproductor', {
+      width: '100%', height: '100%', videoId: id,
+      playerVars: { autoplay: 1, mute: SILENCIO ? 1 : 0, controls: 0, rel: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: e => e.target.playVideo(),
+        onStateChange: e => { if (e.data === 1) clearTimeout(guardia); if (e.data === 0) terminarVideo(); },
+        onError: terminarVideo
+      }
+    });
+  } catch (e) { terminarVideo(); }
+}
+
+setInterval(() => { $('reloj').textContent = new Date().toLocaleTimeString('es-ES'); }, 1000);
+window.addEventListener('resize', dibujar);
+sincronizar();
+</script>
+</body>
+</html>
