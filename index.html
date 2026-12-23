@@ -24,21 +24,22 @@ header h1{font-size:clamp(1.2rem,2.6vw,2.4rem);font-weight:800;letter-spacing:1.
 .btn-full{background:#1e293b;border:1px solid #334155;color:var(--blanco);padding:6px 12px;border-radius:6px;font-size:clamp(0.9rem,1.5vw,1.25rem);cursor:pointer;line-height:1}
 .btn-full:hover{border-color:var(--dorado);color:var(--dorado)}
 main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;overflow:hidden}
-.grid-columnas{display:grid;grid-template-columns:minmax(160px,2.2fr) minmax(220px,3.4fr) minmax(110px,1.2fr) minmax(170px,1.8fr);align-items:center;padding:0 22px;gap:14px;width:100%}
-.tabla-header{background:#1e293b;color:var(--gris);font-size:clamp(0.95rem,1.3vw,1.25rem);font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:56px;border-radius:8px 8px 0 0;flex-shrink:0}
+.grid-columnas{display:grid;grid-template-columns:minmax(150px,2fr) minmax(110px,1.1fr) minmax(220px,3.2fr) minmax(105px,1.1fr) minmax(170px,1.7fr);align-items:center;padding:0 22px;gap:14px;width:100%}
+.tabla-header{background:#1e293b;color:var(--gris);font-size:clamp(0.92rem,1.25vw,1.2rem);font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:56px;border-radius:8px 8px 0 0;flex-shrink:0}
 #contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1200px;min-height:0;width:100%;overflow:hidden}
-.fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:clamp(1.15rem,1.8vw,1.75rem);transform-origin:top center;will-change:transform,opacity}
+.fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:clamp(1.1rem,1.7vw,1.65rem);transform-origin:top center;will-change:transform,opacity}
 .fila.animar{animation:flap .75s cubic-bezier(.22,1,.36,1) both}
 .fila:nth-child(even){background:var(--par)}
 .fila:nth-child(odd){background:var(--impar)}
-.col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.col-comercio,.col-modulo,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .col-comercio{color:#cbd5e1;font-weight:600}
-.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 12px;border-radius:4px;font-size:clamp(0.85rem,1.1vw,1.15rem);font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block;white-space:nowrap}
+.col-modulo{color:#93c5fd;font-family:Consolas,'Courier New',monospace;font-size:clamp(0.95rem,1.35vw,1.3rem);font-weight:700}
+.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 12px;border-radius:4px;font-size:clamp(0.82rem,1.05vw,1.1rem);font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block;white-space:nowrap}
 .col-precio{
   color:var(--verde);
   font-family:Consolas,'Courier New',monospace;
   font-weight:800;
-  font-size:clamp(1.25rem,2vw,2.05rem);
+  font-size:clamp(1.2rem,1.95vw,2rem);
   font-variant-numeric:tabular-nums;
   display:flex;
   align-items:baseline;
@@ -76,7 +77,8 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
     grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
     grid-template-areas:
       "articulo precio"
-      "comercio unidad";
+      "comercio modulo"
+      "unidad unidad";
     align-items:center;
     gap:4px 10px;
     padding:10px 12px;
@@ -89,7 +91,8 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
   .col-articulo{grid-area:articulo;font-size:0.98rem}
   .col-precio{grid-area:precio;font-size:1.05rem}
   .col-comercio{grid-area:comercio;font-size:0.82rem}
-  .col-unidad{grid-area:unidad}
+  .col-modulo{grid-area:modulo;font-size:0.78rem;text-align:right}
+  .col-unidad{grid-area:unidad;justify-self:start}
   .col-unidad span{font-size:0.72rem;padding:2px 7px}
 }
 </style>
@@ -104,7 +107,7 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
   </div>
 </header>
 <main>
-  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div>Precio</div></div>
+  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Módulo</div><div>Artículo</div><div>Medida</div><div>Precio</div></div>
   <div id="contenedor-filas"></div>
 </main>
 <footer><div class="barra-contenedor"><div id="barra-progreso"></div></div></footer>
@@ -160,6 +163,12 @@ function escaparHTML(t) {
   return d.innerHTML;
 }
 
+function formatoModulo(mod) {
+  const limpio = String(mod ?? '').trim();
+  if (!limpio) return '—';
+  return /^m[oó]d\.?\s*/i.test(limpio) ? limpio : `MÓD. ${limpio}`;
+}
+
 function extraerIdVideo(url) {
   if (!url) return null;
   const m = String(url).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
@@ -191,6 +200,7 @@ function ordenarArticulos(filas) {
     (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' }) ||
     String(a.unidad || '').localeCompare(String(b.unidad || ''), 'es') ||
     (Number(a.precio) - Number(b.precio)) ||
+    String(a.modulo || '').localeCompare(String(b.modulo || ''), 'es', { numeric: true, sensitivity: 'base' }) ||
     (a.comercio || '').localeCompare((b.comercio || '').trim(), 'es', { sensitivity: 'base' })
   );
 }
@@ -260,7 +270,7 @@ function esModoMovilPortrait() {
 
 function calcularFilasPorPagina() {
   const altoDisponible = Math.max(ALTURA_FILA, $('contenedor-filas').clientHeight || (window.innerHeight - 170));
-  const alturaEstimada = esModoMovilPortrait() ? 82 : ALTURA_FILA;
+  const alturaEstimada = esModoMovilPortrait() ? 104 : ALTURA_FILA;
   return Math.max(1, Math.floor(altoDisponible / alturaEstimada));
 }
 
@@ -300,6 +310,7 @@ function dibujar(animar = true) {
     return `
     <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `animation-delay:${i * pasoDelay}s` : ''}">
       <div class="col-comercio">${escaparHTML(a.comercio)}</div>
+      <div class="col-modulo">${escaparHTML(formatoModulo(a.modulo))}</div>
       <div class="col-articulo">${escaparHTML(a.nombre)}</div>
       <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
       <div class="col-precio"><span class="moneda">RD$</span><span class="monto">${monto}</span></div>
