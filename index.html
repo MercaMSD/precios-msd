@@ -33,7 +33,21 @@ body>header,body>main,body>footer{width:100%;max-width:1700px;margin-left:auto;m
 .col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .col-comercio{color:#cbd5e1;font-weight:600}
 .col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 10px;border-radius:4px;font-size:0.95rem;font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block}
-.col-precio{color:var(--verde);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:clamp(1.25rem,2.2vw,2rem);white-space:nowrap;text-align:left}
+.col-precio{
+  color:var(--verde);
+  font-family:Consolas,'Courier New',monospace;
+  font-weight:800;
+  font-size:clamp(1.25rem,2.2vw,2rem);
+  font-variant-numeric:tabular-nums;
+  display:inline-grid;
+  grid-template-columns:3.4ch auto;
+  align-items:baseline;
+  justify-self:start;
+  text-align:left;
+  white-space:nowrap;
+}
+.col-precio .moneda{opacity:.9}
+.col-precio .monto{text-align:left}
 footer{margin-top:14px}
 .barra-contenedor{width:100%;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
 #barra-progreso{height:100%;width:0;background:var(--dorado)}
@@ -68,7 +82,7 @@ footer{margin-top:14px}
     animation:none;
   }
   .col-articulo{grid-area:articulo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.98rem}
-  .col-precio{grid-area:precio;font-size:1.05rem;text-align:left}
+  .col-precio{grid-area:precio;font-size:1.05rem;justify-self:start;text-align:left}
   .col-comercio{grid-area:comercio;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.82rem}
   .col-unidad{grid-area:unidad;justify-self:start}
   .col-unidad span{font-size:0.72rem;padding:2px 7px}
@@ -96,24 +110,43 @@ const SUPABASE_KEY = 'sb_publishable_QxNzefRkis75wzaS2zfjiw_xKz4COBH';
 
 let lista = [], paginaActual = 0, segundos = 8, timer = null, anterior = '';
 let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
+let intentoAutoFull = false;
 const SILENCIO = true;
 const $ = id => document.getElementById(id);
 
-function alternarPantallaCompleta() {
+function esPantallaCompleta() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function entrarPantallaCompleta() {
   const el = document.documentElement;
-  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+
+function alternarPantallaCompleta() {
+  if (!esPantallaCompleta()) {
+    entrarPantallaCompleta();
   } else {
     if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
     else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
   }
 }
 
-$('btn-full').addEventListener('click', alternarPantallaCompleta);
+$('btn-full').addEventListener('click', e => {
+  e.stopPropagation();
+  alternarPantallaCompleta();
+});
+
 document.addEventListener('dblclick', e => {
   if (!e.target.closest('button')) alternarPantallaCompleta();
 });
+
+document.addEventListener('pointerdown', e => {
+  if (intentoAutoFull || e.target.closest('button')) return;
+  intentoAutoFull = true;
+  if (!esPantallaCompleta()) entrarPantallaCompleta();
+}, { passive: true });
 
 function escaparHTML(t) {
   const d = document.createElement('div');
@@ -230,13 +263,16 @@ function dibujar() {
   if (paginaActual >= total) paginaActual = 0;
 
   $('contenedor-filas').innerHTML = lista.slice(paginaActual * filas, (paginaActual + 1) * filas)
-    .map((a, i) => `
+    .map((a, i) => {
+      const monto = Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `
       <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''}" style="animation-delay:${i * 0.05}s">
         <div class="col-comercio">${escaparHTML(a.comercio)}</div>
         <div class="col-articulo">${escaparHTML(a.nombre)}</div>
         <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
-        <div class="col-precio"><span>RD$ ${Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-      </div>`).join('');
+        <div class="col-precio"><span class="moneda">RD$</span><span class="monto">${monto}</span></div>
+      </div>`;
+    }).join('');
   $('pagina').textContent = `${paginaActual + 1}/${total}`;
 
   const barra = $('barra-progreso');
