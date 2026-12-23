@@ -8,39 +8,64 @@
 <style>
 :root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;padding:24px 36px;user-select:none}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--dorado);padding-bottom:16px;margin-bottom:18px;height:75px}
-.titulo-grupo,.info-panel{display:flex;align-items:center;gap:18px}
-.punto-vivo{width:14px;height:14px;border-radius:50%;background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulso 2s infinite}
+body{background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;min-height:100dvh;width:100%;display:flex;flex-direction:column;padding:16px 20px;user-select:none;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--dorado);padding-bottom:12px;margin-bottom:14px}
+.titulo-grupo,.info-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.punto-vivo{width:14px;height:14px;border-radius:50%;background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulso 2s infinite;flex-shrink:0}
 .punto-vivo.error{background:#ef4444;box-shadow:0 0 12px #ef4444}
-header h1{font-size:2.3rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--dorado)}
+header h1{font-size:clamp(1.25rem,3vw,2.3rem);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--dorado)}
 .info-panel{font-family:Consolas,'Courier New',monospace}
-#reloj{font-size:1.8rem;font-weight:bold}
-.badge{background:#1e293b;border:1px solid #334155;padding:8px 18px;border-radius:6px;font-size:1.3rem;font-weight:700;color:#38bdf8}
-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
-.grid-columnas{display:grid;grid-template-columns:2.2fr 3.2fr 1.2fr 1.6fr;align-items:center;padding:0 24px}
-.tabla-header{background:#1e293b;color:var(--gris);font-size:1.25rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;height:58px;border-radius:8px 8px 0 0}
-.grid-columnas>div{text-align:left}
+#reloj{font-size:clamp(1rem,2.2vw,1.8rem);font-weight:bold}
+.badge{background:#1e293b;border:1px solid #334155;padding:6px 14px;border-radius:6px;font-size:clamp(0.9rem,1.8vw,1.3rem);font-weight:700;color:#38bdf8}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.grid-columnas{display:grid;grid-template-columns:2.2fr 3.2fr 1.2fr 1.6fr;align-items:center;padding:0 20px;gap:10px}
+.tabla-header{background:#1e293b;color:var(--gris);font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:54px;border-radius:8px 8px 0 0}
 body>header,body>main,body>footer{width:100%;max-width:1700px;margin-left:auto;margin-right:auto}
-#contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1000px;overflow:hidden;min-height:0}
-.fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:1.7rem;transform-origin:top center;animation:flap .5s cubic-bezier(.23,1,.32,1) backwards}
+#contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1000px;min-height:0}
+.fila{min-height:72px;border-bottom:1px solid var(--borde);font-size:clamp(1.1rem,2vw,1.7rem);transform-origin:top center;animation:flap .45s cubic-bezier(.23,1,.32,1) backwards}
 .fila:nth-child(even){background:var(--par)}
 .fila:nth-child(odd){background:var(--impar)}
-.col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:15px;font-weight:700}
+.col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .col-comercio{color:#cbd5e1;font-weight:600}
-.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 12px;border-radius:4px;font-size:1.25rem;font-weight:600;text-transform:uppercase;border:1px solid #334155}
-.col-precio{color:var(--verde);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:2rem;white-space:nowrap}
+.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 10px;border-radius:4px;font-size:0.95rem;font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block}
+.col-precio{color:var(--verde);font-family:Consolas,'Courier New',monospace;font-weight:800;font-size:clamp(1.25rem,2.2vw,2rem);white-space:nowrap;text-align:right}
 footer{margin-top:14px}
 .barra-contenedor{width:100%;height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
 #barra-progreso{height:100%;width:0;background:var(--dorado)}
 .fila.barato:nth-child(n){background:rgba(245,158,11,.32);box-shadow:inset 8px 0 0 var(--dorado)}
 
-#video-capa{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:50}
+#video-capa{display:none;position:fixed;inset:0;background:#000;z-index:50}
 #video-capa.activa{display:block}
 #video-capa iframe{width:100%;height:100%;border:0}
 
-@keyframes flap{0%{opacity:0;transform:rotateX(-75deg)}100%{opacity:1;transform:rotateX(0)}}
+@keyframes flap{0%{opacity:0;transform:rotateX(-65deg)}100%{opacity:1;transform:rotateX(0)}}
 @keyframes pulso{50%{opacity:.4}}
+
+@media (max-width:768px){
+  body{padding:12px}
+  header{padding-bottom:10px;margin-bottom:10px}
+  .tabla-header{display:none}
+  #contenedor-filas{gap:10px}
+  .fila{
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-areas:
+      "articulo precio"
+      "comercio unidad";
+    align-items:center;
+    gap:6px 12px;
+    padding:12px 14px;
+    min-height:unset;
+    border:1px solid var(--borde);
+    border-radius:10px;
+    animation:none;
+  }
+  .col-articulo{grid-area:articulo;white-space:normal;font-size:1.05rem;line-height:1.25}
+  .col-precio{grid-area:precio;font-size:1.15rem;text-align:right}
+  .col-comercio{grid-area:comercio;white-space:normal;font-size:0.88rem}
+  .col-unidad{grid-area:unidad;justify-self:end}
+  .col-unidad span{font-size:0.78rem;padding:3px 8px}
+}
 </style>
 </head>
 <body>
@@ -49,7 +74,7 @@ footer{margin-top:14px}
   <div class="info-panel"><span id="reloj">00:00:00</span><span class="badge" id="pagina">PÁG 1 / 1</span></div>
 </header>
 <main>
-  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div>Precio</div></div>
+  <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div style="text-align:right">Precio</div></div>
   <div id="contenedor-filas"></div>
 </main>
 <footer><div class="barra-contenedor"><div id="barra-progreso"></div></div></footer>
@@ -60,7 +85,6 @@ const SUPABASE_KEY = 'sb_publishable_QxNzefRkis75wzaS2zfjiw_xKz4COBH';
 
 let lista = [], paginaActual = 0, segundos = 8, timer = null, anterior = '';
 let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
-const ALTURA_FILA = 72;
 const SILENCIO = true;
 const $ = id => document.getElementById(id);
 
@@ -164,10 +188,17 @@ async function sincronizar() {
   setTimeout(sincronizar, 5000);
 }
 
+function calcularFilasPorPagina() {
+  const esMovil = window.matchMedia('(max-width: 768px)').matches;
+  const altoDisponible = Math.max(240, $('contenedor-filas').clientHeight || (window.innerHeight - 190));
+  const alturaEstimada = esMovil ? 92 : 72;
+  return Math.max(1, Math.floor(altoDisponible / alturaEstimada));
+}
+
 function dibujar() {
   if (enVideo) return;
   clearTimeout(timer);
-  const filas = Math.max(1, Math.floor($('contenedor-filas').clientHeight / ALTURA_FILA));
+  const filas = calcularFilasPorPagina();
   const total = Math.max(1, Math.ceil(lista.length / filas));
   if (paginaActual >= total) paginaActual = 0;
 
