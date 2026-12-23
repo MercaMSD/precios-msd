@@ -28,7 +28,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;overflow:
 .tabla-header{background:#1e293b;color:var(--gris);font-size:clamp(0.95rem,1.3vw,1.25rem);font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:56px;border-radius:8px 8px 0 0;flex-shrink:0}
 #contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1200px;min-height:0;width:100%;overflow:hidden}
 .fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:clamp(1.15rem,1.8vw,1.75rem);transform-origin:top center;will-change:transform,opacity}
-.fila.animar{animation:flap .48s cubic-bezier(.23,1,.32,1) both}
+.fila.animar{animation:flap .75s cubic-bezier(.22,1,.36,1) both}
 .fila:nth-child(even){background:var(--par)}
 .fila:nth-child(odd){background:var(--impar)}
 .col-comercio,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
@@ -60,7 +60,7 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
 #video-capa iframe{position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;max-width:none !important;max-height:none !important;border:0 !important;display:block}
 
 @keyframes flap{0%{opacity:0;transform:rotateX(-65deg)}100%{opacity:1;transform:rotateX(0)}}
-@keyframes flapMovil{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes flapMovil{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes pulso{50%{opacity:.4}}
 
 /* Solo móviles reales en orientación vertical o pantallas pequeñas */
@@ -85,7 +85,7 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
     border:1px solid var(--borde);
     border-radius:10px;
   }
-  .grid-columnas.fila.animar{animation:flapMovil .42s cubic-bezier(.23,1,.32,1) both}
+  .grid-columnas.fila.animar{animation:flapMovil .68s cubic-bezier(.22,1,.36,1) both}
   .col-articulo{grid-area:articulo;font-size:0.98rem}
   .col-precio{grid-area:precio;font-size:1.05rem}
   .col-comercio{grid-area:comercio;font-size:0.82rem}
@@ -293,7 +293,7 @@ function dibujar(animar = true) {
 
   const cont = $('contenedor-filas');
   const slice = lista.slice(paginaActual * filas, (paginaActual + 1) * filas);
-  const pasoDelay = esModoMovilPortrait() ? 0.045 : 0.055;
+  const pasoDelay = esModoMovilPortrait() ? 0.12 : 0.14;
 
   cont.innerHTML = slice.map((a, i) => {
     const monto = Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
