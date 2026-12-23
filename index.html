@@ -64,7 +64,7 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
 @keyframes flapMovil{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes pulso{50%{opacity:.4}}
 
-/* Solo móviles reales en orientación vertical o pantallas pequeñas */
+/* Móvil retrato: comercio + módulo arriba, artículo abajo-izq, precio arriba-der, medida bajo precio */
 @media (max-width:700px) and (orientation:portrait){
   body{padding:10px 12px;overflow-y:auto;overflow-x:hidden}
   header{gap:8px;padding-bottom:10px;margin-bottom:10px}
@@ -74,13 +74,12 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
   #contenedor-filas{gap:8px;overflow:visible;perspective:none}
   .grid-columnas.fila{
     display:grid;
-    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    grid-template-columns:minmax(0,1fr) auto;
     grid-template-areas:
-      "articulo precio"
-      "comercio modulo"
-      "unidad unidad";
+      "meta precio"
+      "articulo unidad";
     align-items:center;
-    gap:4px 10px;
+    gap:6px 12px;
     padding:10px 12px;
     height:auto;
     min-height:unset;
@@ -88,12 +87,37 @@ footer{margin-top:12px;width:100%;flex-shrink:0}
     border-radius:10px;
   }
   .grid-columnas.fila.animar{animation:flapMovil .68s cubic-bezier(.22,1,.36,1) both}
-  .col-articulo{grid-area:articulo;font-size:0.98rem}
-  .col-precio{grid-area:precio;font-size:1.05rem}
-  .col-comercio{grid-area:comercio;font-size:0.82rem}
-  .col-modulo{grid-area:modulo;font-size:0.78rem;text-align:right}
-  .col-unidad{grid-area:unidad;justify-self:start}
-  .col-unidad span{font-size:0.72rem;padding:2px 7px}
+  .meta-comercio-modulo{
+    grid-area:meta;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    min-width:0;
+    overflow:hidden;
+  }
+  .col-comercio{font-size:0.84rem;flex-shrink:1;min-width:0}
+  .col-modulo{
+    font-size:0.74rem;
+    flex-shrink:0;
+    background:rgba(56,189,248,.14);
+    border:1px solid rgba(56,189,248,.35);
+    color:#7dd3fc;
+    padding:2px 7px;
+    border-radius:4px;
+  }
+  .col-precio{
+    grid-area:precio;
+    font-size:1.08rem;
+    justify-content:flex-end;
+    width:auto;
+  }
+  .col-articulo{grid-area:articulo;font-size:1rem;align-self:center}
+  .col-unidad{
+    grid-area:unidad;
+    justify-self:end;
+    align-self:center;
+  }
+  .col-unidad span{font-size:0.72rem;padding:2px 8px}
 }
 </style>
 </head>
@@ -270,7 +294,7 @@ function esModoMovilPortrait() {
 
 function calcularFilasPorPagina() {
   const altoDisponible = Math.max(ALTURA_FILA, $('contenedor-filas').clientHeight || (window.innerHeight - 170));
-  const alturaEstimada = esModoMovilPortrait() ? 104 : ALTURA_FILA;
+  const alturaEstimada = esModoMovilPortrait() ? 94 : ALTURA_FILA;
   return Math.max(1, Math.floor(altoDisponible / alturaEstimada));
 }
 
@@ -304,16 +328,22 @@ function dibujar(animar = true) {
   const cont = $('contenedor-filas');
   const slice = lista.slice(paginaActual * filas, (paginaActual + 1) * filas);
   const pasoDelay = esModoMovilPortrait() ? 0.12 : 0.14;
+  const movil = esModoMovilPortrait();
 
   cont.innerHTML = slice.map((a, i) => {
     const monto = Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const modHtml = `<div class="col-modulo">${escaparHTML(formatoModulo(a.modulo))}</div>`;
+    const comHtml = `<div class="col-comercio">${escaparHTML(a.comercio)}</div>`;
+    const identidadHtml = movil
+      ? `<div class="meta-comercio-modulo">${comHtml}${modHtml}</div>`
+      : `${comHtml}${modHtml}`;
+
     return `
     <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `animation-delay:${i * pasoDelay}s` : ''}">
-      <div class="col-comercio">${escaparHTML(a.comercio)}</div>
-      <div class="col-modulo">${escaparHTML(formatoModulo(a.modulo))}</div>
+      ${identidadHtml}
       <div class="col-articulo">${escaparHTML(a.nombre)}</div>
-      <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
       <div class="col-precio"><span class="moneda">RD$</span><span class="monto">${monto}</span></div>
+      <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
     </div>`;
   }).join('');
 
