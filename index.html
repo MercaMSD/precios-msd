@@ -9,14 +9,14 @@
 :root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;min-height:100dvh;width:100%;display:flex;flex-direction:column;padding:16px 20px;user-select:none;overflow-x:hidden}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--dorado);padding-bottom:12px;margin-bottom:14px}
-.titulo-grupo,.info-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--dorado);padding-bottom:12px;margin-bottom:14px}
+.titulo-grupo,.info-panel{display:flex;align-items:center;gap:12px;min-width:0}
 .punto-vivo{width:14px;height:14px;border-radius:50%;background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulso 2s infinite;flex-shrink:0}
 .punto-vivo.error{background:#ef4444;box-shadow:0 0 12px #ef4444}
-header h1{font-size:clamp(1.25rem,3vw,2.3rem);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--dorado)}
-.info-panel{font-family:Consolas,'Courier New',monospace}
-#reloj{font-size:clamp(1rem,2.2vw,1.8rem);font-weight:bold}
-.badge{background:#1e293b;border:1px solid #334155;padding:6px 14px;border-radius:6px;font-size:clamp(0.9rem,1.8vw,1.3rem);font-weight:700;color:#38bdf8}
+header h1{font-size:clamp(1.05rem,3.4vw,2.3rem);font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--dorado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-panel{font-family:Consolas,'Courier New',monospace;flex-shrink:0}
+#reloj{font-size:clamp(0.95rem,2.6vw,1.8rem);font-weight:bold;white-space:nowrap}
+.badge{background:#1e293b;border:1px solid #334155;padding:5px 10px;border-radius:6px;font-size:clamp(0.78rem,2vw,1.3rem);font-weight:700;color:#38bdf8;white-space:nowrap}
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 .grid-columnas{display:grid;grid-template-columns:2.2fr 3.2fr 1.2fr 1.6fr;align-items:center;padding:0 20px;gap:10px}
 .tabla-header{background:#1e293b;color:var(--gris);font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:54px;border-radius:8px 8px 0 0}
@@ -42,36 +42,38 @@ footer{margin-top:14px}
 @keyframes pulso{50%{opacity:.4}}
 
 @media (max-width:768px){
-  body{padding:12px}
-  header{padding-bottom:10px;margin-bottom:10px}
+  body{padding:10px 12px}
+  header{gap:8px;padding-bottom:10px;margin-bottom:10px}
+  .titulo-grupo{gap:8px}
+  .info-panel{gap:6px}
   .tabla-header{display:none}
-  #contenedor-filas{gap:10px}
+  #contenedor-filas{gap:8px}
   .fila{
     display:grid;
-    grid-template-columns:1fr auto;
+    grid-template-columns:minmax(0,1fr) auto;
     grid-template-areas:
       "articulo precio"
       "comercio unidad";
     align-items:center;
-    gap:6px 12px;
-    padding:12px 14px;
+    gap:4px 10px;
+    padding:10px 12px;
     min-height:unset;
     border:1px solid var(--borde);
     border-radius:10px;
     animation:none;
   }
-  .col-articulo{grid-area:articulo;white-space:normal;font-size:1.05rem;line-height:1.25}
-  .col-precio{grid-area:precio;font-size:1.15rem;text-align:right}
-  .col-comercio{grid-area:comercio;white-space:normal;font-size:0.88rem}
+  .col-articulo{grid-area:articulo;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.98rem}
+  .col-precio{grid-area:precio;font-size:1.05rem;text-align:right}
+  .col-comercio{grid-area:comercio;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.82rem}
   .col-unidad{grid-area:unidad;justify-self:end}
-  .col-unidad span{font-size:0.78rem;padding:3px 8px}
+  .col-unidad span{font-size:0.72rem;padding:2px 7px}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="titulo-grupo"><div id="estado" class="punto-vivo"></div><h1>Precios del Mercado</h1></div>
-  <div class="info-panel"><span id="reloj">00:00:00</span><span class="badge" id="pagina">PÁG 1 / 1</span></div>
+  <div class="titulo-grupo"><div id="estado" class="punto-vivo"></div><h1>Precios MSD</h1></div>
+  <div class="info-panel"><span id="reloj">00:00:00</span><span class="badge" id="pagina">1/1</span></div>
 </header>
 <main>
   <div class="grid-columnas tabla-header"><div>Comercio</div><div>Artículo</div><div>Medida</div><div style="text-align:right">Precio</div></div>
@@ -190,8 +192,8 @@ async function sincronizar() {
 
 function calcularFilasPorPagina() {
   const esMovil = window.matchMedia('(max-width: 768px)').matches;
-  const altoDisponible = Math.max(240, $('contenedor-filas').clientHeight || (window.innerHeight - 190));
-  const alturaEstimada = esMovil ? 92 : 72;
+  const altoDisponible = Math.max(240, $('contenedor-filas').clientHeight || (window.innerHeight - 170));
+  const alturaEstimada = esMovil ? 74 : 72;
   return Math.max(1, Math.floor(altoDisponible / alturaEstimada));
 }
 
@@ -210,7 +212,7 @@ function dibujar() {
         <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
         <div class="col-precio"><span>RD$ ${Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
       </div>`).join('');
-  $('pagina').textContent = `PÁG ${paginaActual + 1} / ${total}`;
+  $('pagina').textContent = `${paginaActual + 1}/${total}`;
 
   const barra = $('barra-progreso');
   barra.style.transition = 'none';
