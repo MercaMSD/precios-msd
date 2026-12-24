@@ -350,7 +350,7 @@ async function mantenerEncendida() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) mantenerEncendida(); });
 mantenerEncendida();
 
-setInterval(() => { $('reloj').textContent = new Date().toLocaleTimeString('es-ES'); }, 1000);
+setInterval(() => { $('reloj').textContent = new Date().toLocaleTimeString('en-US', { hour12: true }); }, 1000);
 window.addEventListener('resize', () => {
   ajustarVideo();
   clearTimeout(esperaResize);
