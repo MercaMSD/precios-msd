@@ -9,115 +9,68 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Tablero de Precios en Vivo</title>
 <style>
-:root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b}
+:root{--bg:#090d16;--par:#111827;--impar:#0d1320;--dorado:#f59e0b;--blanco:#f8fafc;--gris:#94a3b8;--verde:#10b981;--borde:#1e293b;--barra:.45rem;--mono:Consolas,'Courier New',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
-body{min-height:100dvh;display:flex;flex-direction:column;padding:18px 24px;overflow:hidden}
-header{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:3px solid var(--dorado);padding-bottom:12px;margin-bottom:14px;width:100%;flex-shrink:0}
-.titulo-grupo,.info-panel{display:flex;align-items:center;gap:14px;min-width:0}
-.punto-vivo{width:14px;height:14px;border-radius:50%;background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulso 2s infinite;flex-shrink:0}
-.punto-vivo.error{background:#ef4444;box-shadow:0 0 12px #ef4444}
-header h1{font-size:clamp(1.2rem,2.6vw,2.4rem);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--dorado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info-panel{font-family:Consolas,'Courier New',monospace;flex-shrink:0}
-#reloj{font-size:clamp(1rem,2vw,1.85rem);font-weight:bold;white-space:nowrap}
-.badge{background:#1e293b;border:1px solid #334155;padding:6px 14px;border-radius:6px;font-size:clamp(0.85rem,1.5vw,1.3rem);font-weight:700;color:#38bdf8;white-space:nowrap}
-.btn-full{background:#1e293b;border:1px solid #334155;color:var(--blanco);padding:6px 12px;border-radius:6px;font-size:clamp(0.9rem,1.5vw,1.25rem);cursor:pointer;line-height:1}
-.btn-full:hover{border-color:var(--dorado);color:var(--dorado)}
-main{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;overflow:hidden}
-.grid-columnas{display:grid;grid-template-columns:minmax(150px,2fr) minmax(110px,1.1fr) minmax(220px,3.2fr) minmax(105px,1.1fr) minmax(170px,1.7fr);align-items:center;padding:0 22px;gap:14px;width:100%}
-.tabla-header{background:#1e293b;color:var(--gris);font-size:clamp(0.92rem,1.25vw,1.2rem);font-weight:700;text-transform:uppercase;letter-spacing:1.2px;height:56px;border-radius:8px 8px 0 0;flex-shrink:0}
-#contenedor-filas{flex:1;display:flex;flex-direction:column;perspective:1200px;min-height:0;width:100%;overflow:hidden}
-.fila{height:72px;flex-shrink:0;border-bottom:1px solid var(--borde);font-size:clamp(1.1rem,1.7vw,1.65rem);transform-origin:top center;will-change:transform,opacity}
+/* Todo se mide en rem: escala igual en celular, monitor o TV 4K */
+html{font-size:clamp(11px,min(1.05vw,1.85vh),64px)}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--blanco);font-family:'Segoe UI',system-ui,sans-serif;user-select:none}
+body{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;display:flex;flex-direction:column;
+  padding:calc(.6rem + env(safe-area-inset-top,0px)) calc(1rem + env(safe-area-inset-right,0px)) calc(var(--barra) + .4rem + env(safe-area-inset-bottom,0px)) calc(1rem + env(safe-area-inset-left,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:.7rem;border-bottom:.15rem solid var(--dorado);padding-bottom:.5rem;margin-bottom:.6rem;flex-shrink:0}
+.titulo-grupo,.info-panel{display:flex;align-items:center;gap:.7rem;min-width:0}
+.info-panel{font-family:var(--mono);flex-shrink:0}
+.punto-vivo{width:.7rem;height:.7rem;border-radius:50%;background:var(--verde);box-shadow:0 0 .6rem var(--verde);animation:pulso 2s infinite;flex-shrink:0}
+.punto-vivo.error{background:#ef4444;box-shadow:0 0 .6rem #ef4444}
+header h1{font-size:1.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dorado);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reloj{font-size:1.45rem;font-weight:700;white-space:nowrap}
+.badge,.btn-full{background:#1e293b;border:1px solid #334155;padding:.25rem .65rem;border-radius:.35rem;font-size:1.05rem;font-weight:700;white-space:nowrap}
+.badge{color:#38bdf8}
+.btn-full{color:var(--blanco);cursor:pointer}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.grid-columnas{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,3.2fr) minmax(0,1.1fr) minmax(0,1.6fr);align-items:center;padding:0 1.1rem;gap:.7rem}
+.tabla-header{background:#1e293b;color:var(--gris);font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;height:2.6rem;border-radius:.4rem .4rem 0 0;flex-shrink:0}
+#contenedor-filas{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0;overflow:hidden;perspective:1200px}
+.fila{min-height:0;overflow:hidden;border-bottom:1px solid var(--borde);font-size:1.4rem;transform-origin:top center}
 .fila.animar{animation:flap .75s cubic-bezier(.22,1,.36,1) both}
 .fila:nth-child(even){background:var(--par)}
 .fila:nth-child(odd){background:var(--impar)}
-.col-comercio,.col-modulo,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.col-comercio,.col-modulo,.col-articulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;min-width:0}
 .col-comercio{color:#cbd5e1;font-weight:600}
-.col-modulo{color:#93c5fd;font-family:Consolas,'Courier New',monospace;font-size:clamp(0.95rem,1.35vw,1.3rem);font-weight:700}
-.col-unidad span{background:#1e293b;color:#e2e8f0;padding:4px 12px;border-radius:4px;font-size:clamp(0.82rem,1.05vw,1.1rem);font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block;white-space:nowrap}
-.col-precio{
-  color:var(--verde);
-  font-family:Consolas,'Courier New',monospace;
-  font-weight:800;
-  font-size:clamp(1.2rem,1.95vw,2rem);
-  font-variant-numeric:tabular-nums;
-  display:flex;
-  align-items:baseline;
-  gap:8px;
-  justify-content:flex-start;
-  width:100%;
-  white-space:nowrap;
-}
-.col-precio .moneda{opacity:.9;flex-shrink:0}
-.col-precio .monto{text-align:left;overflow:hidden;text-overflow:ellipsis}
-footer{margin-top:12px;width:100%;flex-shrink:0}
-.barra-contenedor{width:100%;height:8px;background:#1e293b;border-radius:4px;overflow:hidden}
-#barra-progreso{height:100%;width:0%;background:var(--dorado);transform-origin:left center;will-change:width}
-.fila.barato:nth-child(n){background:rgba(245,158,11,.32);box-shadow:inset 8px 0 0 var(--dorado)}
-
-#video-capa{display:none;position:fixed;inset:0;width:100vw;height:100vh;background:#000;z-index:9999;overflow:hidden}
+.col-modulo{color:#93c5fd;font-family:var(--mono);font-size:1.15rem}
+.col-unidad span{background:#1e293b;color:#e2e8f0;padding:.15rem .6rem;border-radius:.25rem;font-size:.9rem;font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block;white-space:nowrap}
+.col-precio{color:var(--verde);font-family:var(--mono);font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.4rem;white-space:nowrap}
+.fila.barato:nth-child(n){background:rgba(245,158,11,.32);box-shadow:inset .4rem 0 0 var(--dorado)}
+footer{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);background:#1e293b}
+.barra-contenedor{height:var(--barra)}
+#barra-progreso{height:100%;width:0;background:var(--dorado)}
+#video-capa{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:9999;overflow:hidden}
 #video-capa.activa{display:block}
-#video-capa #reproductor,
-#video-capa iframe{position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;max-width:none !important;max-height:none !important;border:0 !important;display:block}
-
-@keyframes flap{0%{opacity:0;transform:rotateX(-65deg)}100%{opacity:1;transform:rotateX(0)}}
-@keyframes flapMovil{0%{opacity:0;transform:translateY(18px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+/* ajustarVideo() calcula el tamaño para cubrir toda la pantalla sin franjas */
+#video-capa iframe{position:absolute;left:50%;top:50%;border:0;max-width:none;max-height:none;pointer-events:none;transform:translate(-50%,-50%)}
+@keyframes flap{from{opacity:0;transform:rotateX(-65deg)}to{opacity:1;transform:rotateX(0)}}
+@keyframes flapMovil{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes pulso{50%{opacity:.4}}
-
-/* Móvil retrato: comercio + módulo arriba, artículo abajo-izq, precio arriba-der, medida bajo precio */
-@media (max-width:700px) and (orientation:portrait){
-  body{padding:10px 12px;overflow-y:auto;overflow-x:hidden}
-  header{gap:8px;padding-bottom:10px;margin-bottom:10px}
-  .titulo-grupo{gap:8px}
-  .info-panel{gap:6px}
+/* Pantallas verticales: celular, tablet o TV girado */
+@media (orientation:portrait){
+  html{font-size:clamp(12px,min(3.9vw,2.1vh),48px)}
+  body{padding-left:.7rem;padding-right:.7rem}
+  header,.titulo-grupo,.info-panel{gap:.4rem}
+  header h1{font-size:1.15rem;letter-spacing:.03em}
+  #reloj{font-size:.95rem}
+  .badge,.btn-full{font-size:.85rem;padding:.2rem .45rem}
   .tabla-header{display:none}
-  #contenedor-filas{gap:8px;overflow:visible;perspective:none}
-  .grid-columnas.fila{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:
-      "meta precio"
-      "articulo unidad";
-    align-items:center;
-    gap:6px 12px;
-    padding:10px 12px;
-    height:auto;
-    min-height:unset;
-    border:1px solid var(--borde);
-    border-radius:10px;
-  }
+  #contenedor-filas{gap:.45rem;perspective:none}
+  .grid-columnas.fila{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta precio" "articulo unidad";align-content:center;gap:.35rem .7rem;padding:0 .75rem;border:1px solid var(--borde);border-radius:.65rem}
   .grid-columnas.fila.animar{animation:flapMovil .68s cubic-bezier(.22,1,.36,1) both}
-  .meta-comercio-modulo{
-    grid-area:meta;
-    display:flex;
-    align-items:baseline;
-    gap:8px;
-    min-width:0;
-    overflow:hidden;
-  }
-  .col-comercio{font-size:0.84rem;flex-shrink:1;min-width:0}
-  .col-modulo{
-    font-size:0.74rem;
-    flex-shrink:0;
-    background:rgba(56,189,248,.14);
-    border:1px solid rgba(56,189,248,.35);
-    color:#7dd3fc;
-    padding:2px 7px;
-    border-radius:4px;
-  }
-  .col-precio{
-    grid-area:precio;
-    font-size:1.08rem;
-    justify-content:flex-end;
-    width:auto;
-  }
-  .col-articulo{grid-area:articulo;font-size:1rem;align-self:center}
-  .col-unidad{
-    grid-area:unidad;
-    justify-self:end;
-    align-self:center;
-  }
-  .col-unidad span{font-size:0.72rem;padding:2px 8px}
+  .meta-comercio-modulo{grid-area:meta;display:flex;align-items:center;gap:.5rem;min-width:0}
+  .col-modulo{flex-shrink:0;max-width:45%;display:flex;align-items:stretch;font-family:inherit;font-size:.75rem;line-height:1.5;border-radius:.35rem;border:1px solid #38bdf8;color:#e0f2fe}
+  .col-modulo small{background:#38bdf8;color:#082f49;font-size:.62rem;font-weight:800;padding:0 .35rem;display:flex;align-items:center}
+  .col-modulo b{padding:0 .45rem;overflow:hidden;text-overflow:ellipsis}
+  .col-comercio{font-size:.85rem}
+  .col-precio{grid-area:precio;font-size:1.15rem;justify-content:flex-end}
+  .col-articulo{grid-area:articulo;font-size:1.1rem}
+  .col-unidad{grid-area:unidad;justify-self:end}
+  .col-unidad span{font-size:.7rem;padding:.05rem .45rem}
 }
 </style>
 </head>
@@ -142,40 +95,27 @@ const SUPABASE_KEY = 'sb_publishable_QxNzefRkis75wzaS2zfjiw_xKz4COBH';
 
 let lista = [], paginaActual = 0, segundos = 8, timer = null, rafId = null, inicioPagina = 0, anterior = '';
 let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
+let vigia = null, videoVertical = false, firmaPantalla = '', esperaResize = null;
 let intentoAutoFull = false;
 const SILENCIO = true;
-const ALTURA_FILA = 72;
 const $ = id => document.getElementById(id);
 
 function esPantallaCompleta() {
   return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 }
-
 function entrarPantallaCompleta() {
   const el = document.documentElement;
   if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
   else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
 }
-
 function alternarPantallaCompleta() {
-  if (!esPantallaCompleta()) {
-    entrarPantallaCompleta();
-  } else {
-    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-  }
+  if (!esPantallaCompleta()) entrarPantallaCompleta();
+  else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
 }
-
-$('btn-full').addEventListener('click', e => {
-  e.stopPropagation();
-  alternarPantallaCompleta();
-});
-
-document.addEventListener('dblclick', e => {
-  if (!e.target.closest('button')) alternarPantallaCompleta();
-});
-
-document.addEventListener('pointerdown', e => {
+$('btn-full').addEventListener('click', e => { e.stopPropagation(); alternarPantallaCompleta(); });
+document.addEventListener('dblclick', e => { if (!e.target.closest('button')) alternarPantallaCompleta(); });
+document.addEventListener('pointerup', e => {
   if (intentoAutoFull || e.target.closest('button')) return;
   intentoAutoFull = true;
   if (!esPantallaCompleta()) entrarPantallaCompleta();
@@ -186,17 +126,13 @@ function escaparHTML(t) {
   d.textContent = t ?? '';
   return d.innerHTML;
 }
-
-function formatoModulo(mod) {
-  const limpio = String(mod ?? '').trim();
-  if (!limpio) return '—';
-  return /^m[oó]d\.?\s*/i.test(limpio) ? limpio : `MÓD. ${limpio}`;
+function numeroModulo(mod) {
+  return String(mod ?? '').trim().replace(/^m[oó]d(ulo)?(\.|\s)\s*/i, '') || '—';
 }
-
-function extraerIdVideo(url) {
+function extraerVideo(url) {
   if (!url) return null;
   const m = String(url).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
+  return m ? { id: m[1], vertical: /\/shorts\//.test(url) } : null;
 }
 
 function calcularBajos(filas) {
@@ -207,38 +143,35 @@ function calcularBajos(filas) {
     grupos.get(clave).push(a);
   }
   const bajos = new Set();
-  for (const [, items] of grupos) {
+  for (const items of grupos.values()) {
     const precios = items.map(x => Number(x.precio));
     const min = Math.min(...precios);
     if (items.length > 1 && precios.some(p => p > min)) {
-      for (const x of items) {
-        if (Number(x.precio) === min) bajos.add(x.id);
-      }
+      for (const x of items) if (Number(x.precio) === min) bajos.add(x.id);
     }
   }
   return bajos;
 }
 
 function ordenarArticulos(filas) {
+  const cmp = (x, y, op) => String(x || '').trim().localeCompare(String(y || '').trim(), 'es', { sensitivity: 'base', ...op });
   return [...filas].sort((a, b) =>
-    (a.nombre || '').trim().localeCompare((b.nombre || '').trim(), 'es', { sensitivity: 'base' }) ||
-    String(a.unidad || '').localeCompare(String(b.unidad || ''), 'es') ||
-    (Number(a.precio) - Number(b.precio)) ||
-    String(a.modulo || '').localeCompare(String(b.modulo || ''), 'es', { numeric: true, sensitivity: 'base' }) ||
-    (a.comercio || '').localeCompare((b.comercio || '').trim(), 'es', { sensitivity: 'base' })
-  );
+    cmp(a.nombre, b.nombre) || cmp(a.unidad, b.unidad) || (Number(a.precio) - Number(b.precio)) ||
+    cmp(a.modulo, b.modulo, { numeric: true }) || cmp(a.comercio, b.comercio));
 }
 
 async function consultarSupabase(ruta) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
-    cache: 'no-store',
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`
-    }
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), 10000);
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+      cache: 'no-store',
+      signal: control.signal,
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally { clearTimeout(limite); }
 }
 
 async function sincronizar() {
@@ -247,74 +180,57 @@ async function sincronizar() {
       consultarSupabase('articulos?select=id,comercio,modulo,nombre,unidad,precio&order=id.asc'),
       consultarSupabase('configuracion?select=segundos_por_pagina,mas_bajos_arriba,videos_activos,videos&id=eq.1')
     ]);
-
     const cfg = cfgRows[0] || {};
     const bajosActivos = Boolean(cfg.mas_bajos_arriba);
     const bajosIds = bajosActivos ? calcularBajos(articulosRaw) : new Set();
     const ordenados = bajosActivos ? ordenarArticulos(articulosRaw) : articulosRaw;
-    const videosActivos = Boolean(cfg.videos_activos);
-    const idsVideo = videosActivos
-      ? (Array.isArray(cfg.videos) ? cfg.videos.map(extraerIdVideo).filter(Boolean) : [])
-      : [];
-
     const paquete = {
       segundosPorPagina: Number(cfg.segundos_por_pagina) || 8,
-      videos: idsVideo,
-      articulos: ordenados.map(a => ({
-        id: a.id,
-        comercio: a.comercio,
-        modulo: a.modulo,
-        nombre: a.nombre,
-        unidad: a.unidad,
-        precio: Number(a.precio),
-        masBajo: bajosIds.has(a.id)
-      }))
+      videos: cfg.videos_activos && Array.isArray(cfg.videos) ? cfg.videos.map(extraerVideo).filter(Boolean) : [],
+      articulos: ordenados.map(a => ({ ...a, precio: Number(a.precio), masBajo: bajosIds.has(a.id) }))
     };
-
     const texto = JSON.stringify(paquete);
     $('estado').classList.remove('error');
-
     if (texto !== anterior) {
       anterior = texto;
       lista = paquete.articulos;
       videos = paquete.videos;
-      if (videos.length) cargarYT();
       segundos = paquete.segundosPorPagina;
       dibujar(true);
     }
+    if (videos.length) cargarYT();
   } catch (e) {
     $('estado').classList.add('error');
   }
   setTimeout(sincronizar, 5000);
 }
 
-function esModoMovilPortrait() {
-  return window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
+function esVertical() {
+  return window.matchMedia('(orientation: portrait)').matches;
 }
-
 function calcularFilasPorPagina() {
-  const altoDisponible = Math.max(ALTURA_FILA, $('contenedor-filas').clientHeight || (window.innerHeight - 170));
-  const alturaEstimada = esModoMovilPortrait() ? 94 : ALTURA_FILA;
-  return Math.max(1, Math.floor(altoDisponible / alturaEstimada));
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const movil = esVertical();
+  const minimo = (movil ? 4.4 : 3.4) * rem;
+  const hueco = movil ? 0.45 * rem : 0;
+  return Math.max(1, Math.floor(($('contenedor-filas').clientHeight + hueco) / (minimo + hueco)));
+}
+function firma() {
+  return `${calcularFilasPorPagina()}|${esVertical()}`;
 }
 
 function iniciarBarraProgreso(duracionSeg, onComplete) {
   cancelAnimationFrame(rafId);
-  clearTimeout(timer);
   const barra = $('barra-progreso');
   barra.style.width = '0%';
   inicioPagina = performance.now();
   const duracionMs = Math.max(1000, duracionSeg * 1000);
-
   function paso(ahora) {
     if (enVideo) return;
-    const pct = Math.min(100, ((ahora - inicioPagina) / duracionMs) * 100);
+    const pct = Math.max(0, Math.min(100, ((ahora - inicioPagina) / duracionMs) * 100));
     barra.style.width = pct.toFixed(2) + '%';
-    if (pct < 100) {
-      rafId = requestAnimationFrame(paso);
-    } else {
-      onComplete();
-    }
+    if (pct < 100) rafId = requestAnimationFrame(paso);
+    else onComplete();
   }
   rafId = requestAnimationFrame(paso);
 }
@@ -322,37 +238,35 @@ function iniciarBarraProgreso(duracionSeg, onComplete) {
 function dibujar(animar = true) {
   if (enVideo) return;
   const filas = calcularFilasPorPagina();
+  const movil = esVertical();
   const total = Math.max(1, Math.ceil(lista.length / filas));
   if (paginaActual >= total) paginaActual = 0;
+  firmaPantalla = firma();
 
   const cont = $('contenedor-filas');
-  const slice = lista.slice(paginaActual * filas, (paginaActual + 1) * filas);
-  const pasoDelay = esModoMovilPortrait() ? 0.12 : 0.14;
-  const movil = esModoMovilPortrait();
+  // Las filas se reparten todo el alto disponible
+  cont.style.gridTemplateRows = `repeat(${Math.max(1, Math.min(filas, lista.length))}, minmax(0, 1fr))`;
+  const paso = movil ? 0.12 : 0.14;
 
-  cont.innerHTML = slice.map((a, i) => {
-    const monto = Number(a.precio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const modHtml = `<div class="col-modulo">${escaparHTML(formatoModulo(a.modulo))}</div>`;
-    const comHtml = `<div class="col-comercio">${escaparHTML(a.comercio)}</div>`;
-    const identidadHtml = movil
-      ? `<div class="meta-comercio-modulo">${comHtml}${modHtml}</div>`
-      : `${comHtml}${modHtml}`;
-
-    return `
-    <div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `animation-delay:${i * pasoDelay}s` : ''}">
-      ${identidadHtml}
+  cont.innerHTML = lista.slice(paginaActual * filas, (paginaActual + 1) * filas).map((a, i) => {
+    const monto = a.precio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const num = escaparHTML(numeroModulo(a.modulo));
+    const com = `<div class="col-comercio">${escaparHTML(a.comercio)}</div>`;
+    const identidad = movil
+      ? `<div class="meta-comercio-modulo"><div class="col-modulo"><small>MÓD</small><b>${num}</b></div>${com}</div>`
+      : `${com}<div class="col-modulo">${num === '—' ? num : 'MÓD. ' + num}</div>`;
+    return `<div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `animation-delay:${i * paso}s` : ''}">
+      ${identidad}
       <div class="col-articulo">${escaparHTML(a.nombre)}</div>
-      <div class="col-precio"><span class="moneda">RD$</span><span class="monto">${monto}</span></div>
+      <div class="col-precio"><span>RD$</span><span>${monto}</span></div>
       <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
     </div>`;
   }).join('');
 
   $('pagina').textContent = `${paginaActual + 1}/${total}`;
-
   iniciarBarraProgreso(segundos, () => {
-    if (paginaActual + 1 >= total && videos.length && ytListo) {
-      reproducirVideo();
-    } else {
+    if (paginaActual + 1 >= total && videos.length && ytListo) reproducirVideo();
+    else {
       paginaActual = (paginaActual + 1) % total;
       dibujar(true);
     }
@@ -364,6 +278,7 @@ function cargarYT() {
   ytCargando = true;
   const s = document.createElement('script');
   s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => { ytCargando = false; s.remove(); };
   document.head.appendChild(s);
 }
 window.onYouTubeIframeAPIReady = () => { ytListo = true; };
@@ -372,49 +287,73 @@ function terminarVideo() {
   if (!enVideo) return;
   enVideo = false;
   clearTimeout(guardia);
+  clearInterval(vigia);
   try { if (player) player.destroy(); } catch (e) {}
   player = null;
   $('video-capa').classList.remove('activa');
-  $('video-capa').innerHTML = '<div id="reproductor"></div>';
+  $('video-capa').innerHTML = '';
   paginaActual = 0;
   dibujar(true);
 }
 
+// Cubre toda la pantalla; si el video y la pantalla no tienen la misma orientación, lo gira 90°
+function ajustarVideo() {
+  const marco = $('video-capa').querySelector('iframe');
+  if (!marco) return;
+  let ancho = $('video-capa').clientWidth, alto = $('video-capa').clientHeight;
+  const girar = videoVertical !== (alto > ancho);
+  if (girar) [ancho, alto] = [alto, ancho];
+  const proporcion = videoVertical ? 9 / 16 : 16 / 9;
+  const w = Math.max(ancho, alto * proporcion);
+  marco.style.width = Math.ceil(w) + 'px';
+  marco.style.height = Math.ceil(w / proporcion) + 'px';
+  marco.style.transform = `translate(-50%,-50%) rotate(${girar ? 90 : 0}deg)`;
+}
+
 function reproducirVideo() {
   cancelAnimationFrame(rafId);
-  clearTimeout(timer);
   enVideo = true;
-  const id = videos[indiceVideo % videos.length];
+  const video = videos[indiceVideo % videos.length];
   indiceVideo++;
+  videoVertical = video.vertical;
   $('video-capa').innerHTML = '<div id="reproductor"></div>';
   $('video-capa').classList.add('activa');
   guardia = setTimeout(terminarVideo, 25000);
+  // Si el video se congela 20 s, vuelve a los precios
+  let ultimo = -1, quieto = 0;
+  vigia = setInterval(() => {
+    const t = player && player.getCurrentTime ? player.getCurrentTime() : 0;
+    quieto = t === ultimo ? quieto + 1 : 0;
+    ultimo = t;
+    if (quieto >= 20) terminarVideo();
+  }, 1000);
   try {
     player = new YT.Player('reproductor', {
-      width: '100%',
-      height: '100%',
-      videoId: id,
-      playerVars: { autoplay: 1, mute: SILENCIO ? 1 : 0, controls: 0, rel: 0, playsinline: 1, origin: location.origin },
+      videoId: video.id,
+      playerVars: { autoplay: 1, mute: SILENCIO ? 1 : 0, controls: 0, rel: 0, playsinline: 1, disablekb: 1, iv_load_policy: 3, origin: location.origin },
       events: {
-        onReady: e => {
-          const ifr = e.target.getIframe && e.target.getIframe();
-          if (ifr) {
-            ifr.style.position = 'fixed';
-            ifr.style.inset = '0';
-            ifr.style.width = '100vw';
-            ifr.style.height = '100vh';
-          }
-          e.target.playVideo();
-        },
+        onReady: e => { ajustarVideo(); e.target.playVideo(); },
         onStateChange: e => { if (e.data === 1) clearTimeout(guardia); if (e.data === 0) terminarVideo(); },
         onError: terminarVideo
       }
     });
+    ajustarVideo();
   } catch (e) { terminarVideo(); }
 }
 
+// Evita que la pantalla se apague
+async function mantenerEncendida() {
+  try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) mantenerEncendida(); });
+mantenerEncendida();
+
 setInterval(() => { $('reloj').textContent = new Date().toLocaleTimeString('es-ES'); }, 1000);
-window.addEventListener('resize', () => dibujar(false));
+window.addEventListener('resize', () => {
+  ajustarVideo();
+  clearTimeout(esperaResize);
+  esperaResize = setTimeout(() => { if (firma() !== firmaPantalla) dibujar(false); }, 200);
+});
 sincronizar();
 </script>
 </body>
