@@ -258,8 +258,8 @@ function dibujar(animar = true) {
     return `<div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `animation-delay:${i * paso}s` : ''}">
       ${identidad}
       <div class="col-articulo">${escaparHTML(a.nombre)}</div>
-      <div class="col-precio"><span>RD$</span><span>${monto}</span></div>
       <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
+      <div class="col-precio"><span>RD$</span><span>${monto}</span></div>
     </div>`;
   }).join('');
 
@@ -296,15 +296,17 @@ function terminarVideo() {
   dibujar(true);
 }
 
-// Cubre toda la pantalla; si el video y la pantalla no tienen la misma orientación, lo gira 90°
+// Solo gira un video horizontal en pantalla vertical; un video vertical en pantalla horizontal se ve derecho y completo
 function ajustarVideo() {
   const marco = $('video-capa').querySelector('iframe');
   if (!marco) return;
   let ancho = $('video-capa').clientWidth, alto = $('video-capa').clientHeight;
-  const girar = videoVertical !== (alto > ancho);
+  const pantallaVertical = alto > ancho;
+  const girar = pantallaVertical && !videoVertical;
+  const completo = videoVertical && !pantallaVertical;
   if (girar) [ancho, alto] = [alto, ancho];
   const proporcion = videoVertical ? 9 / 16 : 16 / 9;
-  const w = Math.max(ancho, alto * proporcion);
+  const w = completo ? Math.min(ancho, alto * proporcion) : Math.max(ancho, alto * proporcion);
   marco.style.width = Math.ceil(w) + 'px';
   marco.style.height = Math.ceil(w / proporcion) + 'px';
   marco.style.transform = `translate(-50%,-50%) rotate(${girar ? 90 : 0}deg)`;
