@@ -47,6 +47,7 @@ footer{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset
 #video-capa.activa{display:block}
 /* ajustarVideo() calcula el tamaño para cubrir toda la pantalla sin franjas */
 #video-capa iframe{position:absolute;left:50%;top:50%;border:0;max-width:none;max-height:none;pointer-events:none;transform:translate(-50%,-50%)}
+body.solo>header,body.solo>main,body.solo>footer{visibility:hidden}
 @keyframes flap{from{opacity:0;transform:rotateX(-65deg)}to{opacity:1;transform:rotateX(0)}}
 @keyframes flapMovil{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes pulso{50%{opacity:.4}}
@@ -97,6 +98,8 @@ let lista = [], paginaActual = 0, segundos = 8, timer = null, rafId = null, inic
 let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
 let vigia = null, videoVertical = false, firmaPantalla = '', esperaResize = null;
 let intentoAutoFull = false;
+ let soloVideos = false, esperaYT = 0;
+function modoSolo() { return soloVideos && videos.length > 0 && esperaYT < 30; }
 const SILENCIO = true;
 const $ = id => document.getElementById(id);
 
@@ -178,7 +181,7 @@ async function sincronizar() {
   try {
     const [articulosRaw, cfgRows] = await Promise.all([
       consultarSupabase('articulos?select=id,comercio,modulo,nombre,unidad,precio&order=id.asc'),
-      consultarSupabase('configuracion?select=segundos_por_pagina,mas_bajos_arriba,videos_activos,videos&id=eq.1')
+      consultarSupabase('configuracion?select=segundos_por_pagina,mas_bajos_arriba,videos_activos,solo_videos,videos&id=eq.1')
     ]);
     const cfg = cfgRows[0] || {};
     const bajosActivos = Boolean(cfg.mas_bajos_arriba);
@@ -187,6 +190,7 @@ async function sincronizar() {
     const paquete = {
       segundosPorPagina: Number(cfg.segundos_por_pagina) || 8,
       videos: cfg.videos_activos && Array.isArray(cfg.videos) ? cfg.videos.map(extraerVideo).filter(Boolean) : [],
+      soloVideos: Boolean(cfg.solo_videos && cfg.videos_activos),
       articulos: ordenados.map(a => ({ ...a, precio: Number(a.precio), masBajo: bajosIds.has(a.id) }))
     };
     const texto = JSON.stringify(paquete);
@@ -195,6 +199,7 @@ async function sincronizar() {
       anterior = texto;
       lista = paquete.articulos;
       videos = paquete.videos;
+      soloVideos = paquete.soloVideos;
       segundos = paquete.segundosPorPagina;
       dibujar(true);
     }
@@ -237,6 +242,14 @@ function iniciarBarraProgreso(duracionSeg, onComplete) {
 
 function dibujar(animar = true) {
   if (enVideo) return;
+    document.body.classList.toggle('solo', modoSolo());
+  if (modoSolo()) {   // Solo videos: no se muestran precios
+    cancelAnimationFrame(rafId);
+    clearTimeout(timer);
+    if (ytListo) reproducirVideo();
+    else { esperaYT++; timer = setTimeout(dibujar, 1000); }   // espera a YouTube (máx. 30 s)
+    return;
+  }
   const filas = calcularFilasPorPagina();
   const movil = esVertical();
   const total = Math.max(1, Math.ceil(lista.length / filas));
@@ -281,7 +294,7 @@ function cargarYT() {
   s.onerror = () => { ytCargando = false; s.remove(); };
   document.head.appendChild(s);
 }
-window.onYouTubeIframeAPIReady = () => { ytListo = true; };
+window.onYouTubeIframeAPIReady = () => { ytListo = true; esperaYT = 0; if (soloVideos && !enVideo) dibujar(); };
 
 function terminarVideo() {
   if (!enVideo) return;
@@ -293,7 +306,8 @@ function terminarVideo() {
   $('video-capa').classList.remove('activa');
   $('video-capa').innerHTML = '';
   paginaActual = 0;
-  dibujar(true);
+  // En modo solo videos, una pausa corta evita repetir sin parar si un video falla
+  if (modoSolo()) timer = setTimeout(dibujar, 1500); else dibujar(true);
 }
 
 // Solo gira un video horizontal en pantalla vertical; un video vertical en pantalla horizontal se ve derecho y completo
