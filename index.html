@@ -73,6 +73,9 @@ body.solo>header,body.solo>main,body.solo>footer{visibility:hidden}
   .col-unidad{grid-area:unidad;justify-self:end}
   .col-unidad span{font-size:.7rem;padding:.05rem .45rem}
 }
+  .fila.barato.animar{position:relative}
+.fila.barato.animar::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:#f59e0b;opacity:0;pointer-events:none;animation:destello .6s ease-in-out calc(var(--d,0s) + .8s) 3}
+@keyframes destello{50%{opacity:.7}}
 </style>
 </head>
 <body>
@@ -268,7 +271,7 @@ function dibujar(animar = true) {
     const identidad = movil
       ? `<div class="meta-comercio-modulo"><div class="col-modulo"><small>MÓD</small><b>${num}</b></div>${com}</div>`
       : `${com}<div class="col-modulo">${num === '—' ? num : 'MÓD. ' + num}</div>`;
-    return `<div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `animation-delay:${i * paso}s` : ''}">
+    return `<div class="grid-columnas fila ${a.masBajo ? 'barato' : ''} ${animar ? 'animar' : ''}" style="${animar ? `--d:${i * paso}s;animation-delay:${i * paso}s` : ''}">
       ${identidad}
       <div class="col-articulo">${escaparHTML(a.nombre)}</div>
       <div class="col-unidad"><span>${escaparHTML(a.unidad)}</span></div>
