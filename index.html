@@ -40,6 +40,8 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .col-unidad span{background:#1e293b;color:#e2e8f0;padding:.15rem .6rem;border-radius:.25rem;font-size:.9rem;font-weight:600;text-transform:uppercase;border:1px solid #334155;display:inline-block;white-space:nowrap}
 .col-precio{color:var(--verde);font-family:var(--mono);font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.4rem;white-space:nowrap}
 .fila.barato:nth-child(n){background:rgba(245,158,11,.32);box-shadow:inset .4rem 0 0 var(--dorado)}
+.fila.barato.destello:nth-child(n){background:#fde047;box-shadow:none}
+.fila.barato.destello *{color:#111827 !important}
 footer{position:fixed;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);background:#1e293b}
 .barra-contenedor{height:var(--barra)}
 #barra-progreso{height:100%;width:0;background:var(--dorado)}
@@ -94,9 +96,8 @@ body.solo>header,body.solo>main,body.solo>footer{visibility:hidden}
 const SUPABASE_URL = 'https://dbawnkdwbeemmyrlzylr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_QxNzefRkis75wzaS2zfjiw_xKz4COBH';
 
-let lista = [], paginaActual = 0, segundos = 8, timer = null, rafId = null, inicioPagina = 0, anterior = '';
-let videos = [], indiceVideo = 0, enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
-let videosAleatorios = [];
+let lista = [], paginaActual = 0, segundos = 8, timer = null, inicioPagina = 0, anterior = '';
+let videos = [], enVideo = false, ytListo = false, ytCargando = false, player = null, guardia = null;
 let vigia = null, videoVertical = false, firmaPantalla = '', esperaResize = null;
 let intentoAutoFull = false;
 let soloVideos = false, esperaYT = 0;
@@ -138,16 +139,7 @@ function extraerVideo(url) {
   const m = String(url).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
   return m ? { id: m[1], vertical: /\/shorts\//.test(url) } : null;
 }
-function mezclarVideos(v) {
-  const copia = [...v];
 
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copia[i], copia[j]] = [copia[j], copia[i]];
-  }
-
-  return copia;
-}
 function calcularBajos(filas) {
   const grupos = new Map();
   for (const a of filas) {
@@ -208,11 +200,7 @@ async function sincronizar() {
     if (texto !== anterior) {
       anterior = texto;
       lista = paquete.articulos;
-if (JSON.stringify(paquete.videos) !== JSON.stringify(videos)) {
-  videos = paquete.videos;
-  videosAleatorios = mezclarVideos(videos);
-  indiceVideo = 0;
-}
+      videos = paquete.videos;
       soloVideos = paquete.soloVideos;
       segundos = paquete.segundosPorPagina;
       dibujar(true);
@@ -238,27 +226,42 @@ function firma() {
   return `${calcularFilasPorPagina()}|${esVertical()}`;
 }
 
+// Un solo "latido" avanza las páginas. No depende de animaciones, así no se congela en tablets o TV
+let alTerminar = null, duracionMs = 8000;
 function iniciarBarraProgreso(duracionSeg, onComplete) {
-  cancelAnimationFrame(rafId);
-  const barra = $('barra-progreso');
-  barra.style.width = '0%';
-  inicioPagina = performance.now();
-  const duracionMs = Math.max(1000, duracionSeg * 1000);
-  function paso(ahora) {
-    if (enVideo) return;
-    const pct = Math.max(0, Math.min(100, ((ahora - inicioPagina) / duracionMs) * 100));
-    barra.style.width = pct.toFixed(2) + '%';
-    if (pct < 100) rafId = requestAnimationFrame(paso);
-    else onComplete();
+  inicioPagina = Date.now();
+  duracionMs = Math.max(1000, duracionSeg * 1000);
+  alTerminar = onComplete;
+  $('barra-progreso').style.width = '0%';
+}
+setInterval(() => {
+  if (!alTerminar || enVideo) return;
+  const pct = Math.min(100, ((Date.now() - inicioPagina) / duracionMs) * 100);
+  $('barra-progreso').style.width = pct.toFixed(1) + '%';
+  if (pct < 100) return;
+  const siguiente = alTerminar;
+  alTerminar = null;
+  try { siguiente(); }
+  catch (e) {   // Ante cualquier fallo, vuelve a empezar en lugar de quedarse parado
+    console.error(e);
+    if (enVideo) terminarVideo();
+    else { paginaActual = 0; iniciarBarraProgreso(segundos, () => dibujar(true)); }
   }
-  rafId = requestAnimationFrame(paso);
+}, 100);
+
+// Parpadeo por clases: funciona aunque la tablet tenga las animaciones apagadas
+function parpadear(filas, retraso) {
+  filas.forEach(fila => {
+    for (let n = 0; n < 6; n++)
+      setTimeout(() => fila.classList.toggle('destello', n % 2 === 0), retraso + n * 400);
+  });
 }
 
 function dibujar(animar = true) {
   if (enVideo) return;
   document.body.classList.toggle('solo', modoSolo());
   if (modoSolo()) {   // Solo videos: no se muestran precios
-    cancelAnimationFrame(rafId);
+    alTerminar = null;
     clearTimeout(timer);
     if (ytListo) reproducirVideo();
     else { esperaYT++; timer = setTimeout(dibujar, 1000); }   // espera a YouTube (máx. 30 s)
@@ -290,12 +293,8 @@ function dibujar(animar = true) {
     </div>`;
   }).join('');
 
-  // Los precios más bajos parpadean 3 veces cada vez que aparece su página
-  if (animar) cont.querySelectorAll('.fila.barato').forEach(fila => {
-    if (fila.animate) fila.animate(
-      [{ backgroundColor: 'rgba(245,158,11,.32)' }, { backgroundColor: '#f59e0b' }, { backgroundColor: 'rgba(245,158,11,.32)' }],
-      { duration: 700, iterations: 3, delay: 1200 });
-  });
+  // Los precios más bajos parpadean 3 veces cuando las filas ya están visibles
+  parpadear(cont.querySelectorAll('.fila.barato'), animar ? 1500 : 300);
 
   $('pagina').textContent = `${paginaActual + 1}/${total}`;
   iniciarBarraProgreso(segundos, () => {
@@ -347,15 +346,29 @@ function ajustarVideo() {
   marco.style.transform = `translate(-50%,-50%) rotate(${girar ? 90 : 0}deg)`;
 }
 
-function reproducirVideo() {
-  cancelAnimationFrame(rafId);
-  enVideo = true;
-if (!videosAleatorios.length || indiceVideo >= videosAleatorios.length) {
-  videosAleatorios = mezclarVideos(videos);
-  indiceVideo = 0;
+// Orden aleatorio en cada pantalla: pasan todos una vez antes de repetir
+let cola = [], firmaVideos = '', ultimoId = '';
+function siguienteVideo() {
+  const firmaActual = videos.map(v => v.id).join();
+  if (firmaActual !== firmaVideos) { firmaVideos = firmaActual; cola = []; }
+  if (!cola.length) {
+    cola = [...videos];
+    for (let i = cola.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cola[i], cola[j]] = [cola[j], cola[i]];
+    }
+    // Que no se repita el mismo al empezar una ronda nueva
+    if (cola.length > 1 && cola[0].id === ultimoId) cola.push(cola.shift());
+  }
+  const video = cola.shift();
+  ultimoId = video.id;
+  return video;
 }
 
-const video = videosAleatorios[indiceVideo++];
+function reproducirVideo() {
+  alTerminar = null;
+  enVideo = true;
+  const video = siguienteVideo();
   videoVertical = video.vertical;
   $('video-capa').innerHTML = '<div id="reproductor"></div>';
   $('video-capa').classList.add('activa');
@@ -395,6 +408,20 @@ window.addEventListener('resize', () => {
   clearTimeout(esperaResize);
   esperaResize = setTimeout(() => { if (firma() !== firmaPantalla) dibujar(false); }, 200);
 });
+// Si subes una versión nueva a GitHub, las pantallas se recargan solas (revisa cada 10 minutos)
+let versionPagina = null;
+async function buscarVersionNueva() {
+  try {
+    const r = await fetch(location.pathname, { cache: 'no-store' });
+    if (!r.ok) return;
+    const texto = await r.text();
+    if (versionPagina === null) versionPagina = texto;
+    else if (texto !== versionPagina && !esPantallaCompleta() && !enVideo) location.reload();
+  } catch (e) {}
+}
+buscarVersionNueva();
+setInterval(buscarVersionNueva, 600000);
+
 sincronizar();
 </script>
 </body>
